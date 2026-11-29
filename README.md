@@ -30,9 +30,13 @@ that might not fit your needs adjust to your preferences
 "Forward" will git pull the select project
 "Add" will create a basic Gtkmm-project 
 
-The simple dependencies libxslt and its companion libxml were not sufficient 
-for creating the non xml-files, so xalan-c xerces-c are now a requirement...  
-(if you don't want to install those replace the used Template functions with dummies).
+The Add-funion requires the
+<pre>
+xalan-c xerces-c
+</pre>
+packages, otherwise this function will be disabled.
+The simple dependencies libxslt and its companion libxml 
+were not sufficient for creating the non xml-files...
 
 ## Windows
 

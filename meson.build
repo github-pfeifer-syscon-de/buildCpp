@@ -32,10 +32,12 @@ foreach cflag : compile_flags
         add_project_arguments(cflag, language: ['c', 'cpp'])
     endif
 endforeach
+xslt_deps = dependency('xerces-c xalan-c', required: false)
 
 conf = configuration_data()
 conf.set_quoted('BUILD_VERSION', meson.project_version())     # Surround the version in quotes to make it a C string
 conf.set_quoted('BUILD_PACKAGE', meson.project_name())
+conf.set('USE_XSLT', xslt_deps.found())
 conf_file = configure_file(output : meson.project_name() + '_config.h'
                , configuration : conf)
 
@@ -44,9 +46,7 @@ gtkmm3_deps     = dependency('gtkmm-3.0')
 glibmm2_deps    = dependency('glibmm-2.4 giomm-2.4')
 thread_deps     = dependency('threads')
 #xslt_deps       = dependency('libxslt libxml-2.0')     this has some limitations
-xslt_deps       = dependency('xalan-c xerces-c')
 genericimg_deps = dependency('genericimg', version :'>= 0.4.13')
-#openssl_deps    = dependency('openssl')
 deps = [gtkmm3_deps
     , glibmm2_deps
     , thread_deps

@@ -103,11 +103,6 @@
     <xsl:text disable-output-escaping="yes">    return "";&#10;</xsl:text>
     <xsl:text>}&#10;</xsl:text>
     <xsl:text>&#10;</xsl:text>
-    <xsl:text>void&#10;</xsl:text>
-    <xsl:value-of select="$clazz_name"/><xsl:text>::build()&#10;</xsl:text>
-    <xsl:text>{&#10;</xsl:text>
-    <xsl:text>}&#10;</xsl:text>
-    <xsl:text>&#10;</xsl:text>
     <xsl:value-of select="$proj_name_capt"/><xsl:text>App *&#10;</xsl:text>
     <xsl:value-of select="$clazz_name"/><xsl:text>::getApplication()&#10;</xsl:text>
     <xsl:text>{&#10;</xsl:text>

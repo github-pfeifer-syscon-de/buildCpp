@@ -24,6 +24,8 @@
 #include <stdint.h>
 #include <format>
 #include <StringUtils.hpp>
+#include "buildcpp_config.h"
+#ifdef USE_XSLT
 #include <xercesc/dom/DOM.hpp>
 #include <xalanc/Include/PlatformDefinitions.hpp>
 #include <xalanc/XalanSourceTree/XalanSourceTreeDocument.hpp>
@@ -87,8 +89,6 @@ protected:
     std::shared_ptr<Element> m_documentElement;
 };
 
-
-
 } /* namespace psc::xml */
 
 // see https://gist.github.com/timepp/1f678e200d9e0f2a043a9ec6b3690635
@@ -107,7 +107,7 @@ struct crc32
 // uint32_t crc = crc32::update(table, 0, data_piece1, len1);
 // crc = crc32::update(table, crc, data_piece2, len2);
 // output(crc);
-
+#endif
 struct BuildData
 {
     BuildData(
@@ -128,11 +128,14 @@ struct BuildData
     void setCopy(const std::string& copy);
     void setColor(const std::string& color);
 
+#ifdef USE_XSLT
     std::shared_ptr<psc::xml::Document> getProjDocument();
 protected:
     std::shared_ptr<psc::xml::Document> projDocument;
+#endif
 };
 
+#ifdef USE_XSLT
 class Template
 {
 public:
@@ -157,3 +160,15 @@ protected:
     Glib::RefPtr<Gio::File> getGlobalDataPath();
     std::string m_execPath;
 };
+#else
+class Template {
+public:
+    Template(Glib::StdStringView execPath) {
+    }
+    explicit Template(const Template& other) = delete;
+    virtual ~Template() = default;
+    bool buildProj(BuildData& buildData){
+        return false;
+    }
+};
+#endif  // USE_XSLT

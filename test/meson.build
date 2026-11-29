@@ -2,7 +2,7 @@
 incTestSrc = include_directories(
     '../src'
     , '..')
-
+if xslt_deps.found()
 # this us a helper to convert sources into a xslt template
 src_test_src = files('Src2template.cpp'
                 , '../src/Template.cpp')
@@ -21,3 +21,4 @@ template_test = executable('templateTest'
                          , dependencies: deps
                          , include_directories : incTestSrc
 )
+endif

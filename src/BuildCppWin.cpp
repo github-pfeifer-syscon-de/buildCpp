@@ -58,7 +58,6 @@ BuildCppWin::BuildCppWin(BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builde
     // not working see CalcTextView
     //set_events(Gdk::KEY_PRESS_MASK);
     //m_textView->signal_key_press_event().connect(sigc::mem_fun(*this, &BuildCppWin::key_pressed));
-
     show_all_children();
 }
 
@@ -69,8 +68,10 @@ BuildCppWin::activate_actions()
         sigc::mem_fun(*this, &BuildCppWin::build));
     add_action("git",
         sigc::mem_fun(*this, &BuildCppWin::git));   // &BuildCppWin::git
+#   ifdef USE_XSLT
     add_action("add",
         sigc::mem_fun(*this, &BuildCppWin::create));   // &BuildCppWin::git
+#   endif
 }
 
 PtrProject
@@ -228,7 +229,7 @@ Glib::ustring
 BuildCppWin::askProjetctName()
 {
     Gtk::MessageDialog messagedialog(*this, "Project name", FALSE, Gtk::MessageType::MESSAGE_QUESTION, Gtk::BUTTONS_OK_CANCEL);
-    messagedialog.set_secondary_text("Use camel case e.g. buildTest as name will be used in lower-/uppercase in various places");
+    messagedialog.set_secondary_text("Use camel case e.g. buildTest as name will be used with lower-/uppercase variations.");
     auto projNameEntry = Gtk::make_managed<Gtk::Entry>();
     messagedialog.get_message_area()
         ->pack_end(*projNameEntry, true, true,4);

@@ -85,7 +85,6 @@
       <xsl:text>    void done(bool stat, int exit);&#10;</xsl:text>
       <xsl:text>    void notify(bool err, const std::string&amp; str);&#10;</xsl:text>
       <xsl:text disable-output-escaping="yes">    void insert(const Glib::ustring&amp; msg, const Glib::RefPtr&lt;Gtk::TextBuffer::Tag&gt;&amp; tag);&#10;</xsl:text>
-      <xsl:text disable-output-escaping="yes">    void build();&#10;</xsl:text>
       <xsl:text>&#10;</xsl:text>
       <xsl:text>    Glib::ustring getSelected();&#10;</xsl:text>
       <xsl:text>    Glib::RefPtr&lt;Gtk::ListStore&gt; buildModel();&#10;</xsl:text>
