@@ -227,7 +227,7 @@ BuildCppWin::show_error(const Glib::ustring& msg, Gtk::MessageType type)
 Glib::ustring
 BuildCppWin::askProjetctName()
 {
-    Gtk::MessageDialog messagedialog(*this, "Project name", FALSE, Gtk::MessageType::MESSAGE_QUESTION);
+    Gtk::MessageDialog messagedialog(*this, "Project name", FALSE, Gtk::MessageType::MESSAGE_QUESTION, Gtk::BUTTONS_OK_CANCEL);
     messagedialog.set_secondary_text("Use camel case e.g. buildTest as name will be used in lower-/uppercase in various places");
     auto projNameEntry = Gtk::make_managed<Gtk::Entry>();
     messagedialog.get_message_area()
@@ -245,8 +245,9 @@ BuildCppWin::askProjetctName()
 bool
 BuildCppWin::askOverwrite(const Glib::RefPtr<Gio::File>& outDir)
 {
-    Gtk::MessageDialog messagedialog(*this, "Overwrite?", FALSE, Gtk::MessageType::MESSAGE_QUESTION, Gtk::BUTTONS_YES_NO);
-    messagedialog.set_secondary_text(Glib::ustring::sprintf("The directory %s exists!", outDir->get_path()));
+    auto title = Glib::ustring::sprintf("Overwrite <a href='file://%s'>%s</a>?", outDir->get_path(), outDir->get_path());
+    Gtk::MessageDialog messagedialog(*this, title, true, Gtk::MessageType::MESSAGE_QUESTION, Gtk::BUTTONS_YES_NO);
+    messagedialog.set_secondary_text("The directory exists!");
     auto ret = messagedialog.run();
     messagedialog.hide();
     return (ret == Gtk::RESPONSE_YES);
