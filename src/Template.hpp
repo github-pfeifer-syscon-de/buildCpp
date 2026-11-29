@@ -19,91 +19,77 @@
 
 #include <glibmm-2.4/glibmm.h>
 #include <giomm-2.4/giomm.h>
-#include <libxml/parser.h> //xmlDoc
-#include <libxslt/xsltutils.h>
 #include <memory>
 #include <string>
 #include <stdint.h>
 #include <format>
 #include <StringUtils.hpp>
+#include <xercesc/dom/DOM.hpp>
+#include <xalanc/Include/PlatformDefinitions.hpp>
+#include <xalanc/XalanSourceTree/XalanSourceTreeDocument.hpp>
+#include <xalanc/XalanTransformer/XercesDOMParsedSource.hpp>
+#include <xalanc/XalanTransformer/XalanTransformer.hpp>
+
+using xercesc::DOMImplementationRegistry;
+using xalanc::XalanSourceTreeDocument;
+using xalanc::XercesDOMParsedSource;
+using xercesc::DOMDocument;
+using xalanc::XSLTInputSource;
+using xercesc::DOMElement;
+
+class KeyConfig;
 
 namespace psc::xml
 {
 
-class XmlException
-: public std::invalid_argument
+class Document;
+
+class Element
 {
 public:
-    XmlException(const std::string& message)
-    : std::invalid_argument{message} {
-    }
-    XmlException(const XmlException& exception) = default;
-    virtual ~XmlException() = default;
-};
+    Element(DOMElement* element, Document *doc);
+    explicit Element(const Element& doc) = delete;
+    ~Element() = default;
 
-
-class XmlElement
-{
-public:
-    XmlElement(xmlNodePtr node)
-    : m_element{node}
-    {
-    }
-    explicit XmlElement(const XmlElement& other) = delete;
-    virtual ~XmlElement() = default;
-    std::shared_ptr<XmlElement> addElement(const std::string& element);
-    xmlNodePtr getNode() {
+    void setAttribute(const std::string& name, const std::string& value);
+    void appendChild(std::shared_ptr<Element> child);
+    DOMElement* getDOMElement() {
         return m_element;
     }
-    xmlAttr* addAttribute(const std::string& name, const std::string& value);
-    void addText(const std::string& text);
-
 protected:
-    xmlNodePtr m_element;
+    DOMElement* m_element;
+    Document* m_doc;
 };
 
-using PtrXmlNode = std::shared_ptr<XmlElement>;
+using PtrElement = std::shared_ptr<Element>;
 
-class XmlDocument
+// this is used to lower the needs for explicit memory management
+class Document
 {
 public:
-    XmlDocument(const std::string& documentElement, int majorVersion, int minorVersion = 0);
-    XmlDocument(const std::string &document);
-    XmlDocument(const xmlDocPtr docPtr);
-    explicit XmlDocument(const XmlDocument& other) = delete;
-    virtual ~XmlDocument();
-    xmlDocPtr getXmlDocument() {
-        return m_document;
-    }
-    PtrXmlNode getDocumentNode() {
-        return m_documentNode;
-    }
-    // as references may get "swallod" avoid free on destruct
-    void setFreeOnDestruct(bool freeOnDestruct) {
-        m_freeOnDestruct = freeOnDestruct;
-    }
+    Document(const char* ns, const std::string& docElement);
+    explicit Document();
+    explicit Document(const Document& doc) = delete;
+    ~Document();
+    std::shared_ptr<Element> getDocumentElement();
+    std::shared_ptr<Element> createElement(const std::string& name);
+
     std::string toString();
-private:
-    xmlDocPtr m_document{};
-    bool m_freeOnDestruct{true};
-    PtrXmlNode m_documentNode{nullptr};
+    XMLCh* transcode(const char* xml);
+    XMLCh* transcode(const std::string& xml);
+    DOMDocument* getDOMDocument() {
+        return m_doc;
+    }
+protected:
+
+    std::vector<XMLCh*> m_names;
+    DOMDocument* m_doc;
+    std::shared_ptr<Element> m_documentElement;
 };
 
-using PtrXmlDocument = std::shared_ptr<XmlDocument>;
 
-class XsltDocument
-{
-public:
-    XsltDocument(const PtrXmlDocument& document);
-    explicit XsltDocument(const XsltDocument& other) = delete;
-    virtual ~XsltDocument();
-    PtrXmlDocument apply(const PtrXmlDocument& document);
-private:
-    xsltStylesheetPtr m_stylesheet{};
-};
 
-} // namespace psc::xml
-
+} /* namespace psc::xml */
 
 // see https://gist.github.com/timepp/1f678e200d9e0f2a043a9ec6b3690635
 struct crc32
@@ -126,53 +112,48 @@ struct BuildData
 {
     BuildData(
         const Glib::RefPtr<Gio::File>& fBuild
-        , Glib::StdStringView execPath
-        , const std::string& name)
-    : fBuild{fBuild}
-    , execPath{execPath.c_str()}
-    , name{name}
-    {
-        const auto lower_name = StringUtils::lowerStd(name);
-        doc = std::make_shared<psc::xml::XmlDocument>("proj", 1);
-        auto proj = doc->getDocumentNode();
-        proj->addAttribute("name", name);
-        proj->addAttribute("name_lower", lower_name);
-        auto res = proj->addElement("res");
-        auto prefix = "/de/pfeifer_syscon/" + lower_name;
-        res->addAttribute("prefix", prefix);
-        std::cout << "Document\n" << doc->toString() << std::endl;
-        //std::string projXml = std::format("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        //            "<proj name=\"{}\" name_lower=\"{}\">\n"
-        //            "   <res prefix=\"/de/pfeifer_syscon/{}\"/>\n"
-        //            "</proj>", name, lower_name, );
-        //doc = std::make_shared<psc::xml::XmlDocument>(projXml);
-    }
+        , const std::string& name);
     virtual ~BuildData() = default;
 
     Glib::RefPtr<Gio::File> fBuild;
-    std::string execPath;
     std::string name;
-    psc::xml::PtrXmlDocument doc;
+    std::string name_lower;
+    std::string name_capt;
+    std::string projRoot;
+    std::string prefix;
+    std::string copy;
+    std::string color;
+    void setProjRoot(const std::string& projRoot);
+    void setPrefix(const std::string& prefix);
+    void setCopy(const std::string& copy);
+    void setColor(const std::string& color);
+
+    std::shared_ptr<psc::xml::Document> getProjDocument();
+protected:
+    std::shared_ptr<psc::xml::Document> projDocument;
 };
 
 class Template
 {
 public:
-    Template();
+    Template(Glib::StdStringView execPath);
     explicit Template(const Template& other) = delete;
     virtual ~Template();
 
-    void buildProj(const BuildData& buildData);
-    void buildRes(const BuildData& buildData);
-    void transform(
-          const std::string& styleSheet
-        , const psc::xml::PtrXmlDocument& doc
-        , const Glib::RefPtr<Gio::File>& file);
-
-    std::string loadTemplate(Glib::StdStringView execPath, const std::string& templateName);
+    bool buildProj(BuildData& buildData);
+    bool buildRes(BuildData& buildData);
+    bool buildSrc(BuildData& buildData);
+    bool transform(
+          const Glib::RefPtr<Gio::File>& xslt
+        , const std::shared_ptr<psc::xml::Document>& doc
+        , const Glib::RefPtr<Gio::File>& file
+        , bool text);
+    static bool replace(std::string& line, const std::string& from, const std::string& to);
+    Glib::RefPtr<Gio::File> loadTemplate(const std::string& templateName);
 
 protected:
     // the intention is to get res for testing run
     Glib::RefPtr<Gio::File> getResSrcPath(Glib::StdStringView execPath);
     Glib::RefPtr<Gio::File> getGlobalDataPath();
+    std::string m_execPath;
 };

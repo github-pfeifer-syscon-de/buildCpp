@@ -7,18 +7,27 @@
   </xsl:template>
 
   <xsl:template match="proj">
-    <xsl:apply-templates/>
+    <xsl:apply-templates select="res">
+      <xsl:with-param name="proj_name">
+        <xsl:value-of select="@name"/>
+      </xsl:with-param>
+      <xsl:with-param name="proj_name_lower">
+        <xsl:value-of select="@name_lower"/>
+      </xsl:with-param>
+    </xsl:apply-templates>
   </xsl:template>
 
   <xsl:template match="res">
-  <gresources>
+    <xsl:param name="proj_name"/>
+    <xsl:param name="proj_name_lower"/>
+    <gresources>
       <gresource>
         <xsl:attribute name="prefix">
           <xsl:value-of select="@prefix"/>
         </xsl:attribute>
-        <!-- file preprocess="xml-stripblanks">app-menu.ui</file -->
-        <file preprocess="xml-stripblanks">build-win.ui</file>
-        <file>buildcpp.png</file>
+        <file preprocess="xml-stripblanks">app-menu.ui</file>
+        <file preprocess="xml-stripblanks"><xsl:value-of select="$proj_name" />-win.ui</file>
+        <file><xsl:value-of select="$proj_name" />.png</file>
       </gresource>
     </gresources>
   </xsl:template>

@@ -63,6 +63,8 @@ public:
     static constexpr auto PROJ_ROOT_KEY{"ProjRoot"};
     static constexpr auto PACMAN_DB_KEY{"PacmanDb"};
     static constexpr auto ASKPASS_KEY{"Askpass"};
+    static constexpr auto PREFIX_KEY{"Prefix"};
+    static constexpr auto COPY_KEY{"Copy"};
 protected:
     void done(bool stat, int exit) override;
     void notify(bool err, const std::string& str) override;
@@ -72,6 +74,8 @@ protected:
     ProjListColumns m_listColumns;
 
     Glib::RefPtr<Gtk::ListStore> findPaths();
+    Glib::ustring askProjetctName();
+
     void build();
     void git();
     void load_config();

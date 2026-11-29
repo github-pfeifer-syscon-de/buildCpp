@@ -7,10 +7,19 @@
   </xsl:template>
 
   <xsl:template match="proj">
-    <xsl:apply-templates select="res"/>
+    <xsl:apply-templates select="res">
+      <xsl:with-param name="proj_name">
+        <xsl:value-of select="@name"/>
+      </xsl:with-param>
+      <xsl:with-param name="proj_name_lower">
+        <xsl:value-of select="@name_lower"/>
+      </xsl:with-param>
+    </xsl:apply-templates>
   </xsl:template>
 
   <xsl:template match="res">
+    <xsl:param name="proj_name"/>
+    <xsl:param name="proj_name_lower"/>
     <xsl:text># see https://mesonbuild.com/Gnome-module.html&#10;</xsl:text>
     <xsl:text>  gnome = import('gnome')&#10;</xsl:text>
     <xsl:text>  app_resources = gnome.compile_resources(&#10;</xsl:text>
@@ -38,5 +47,6 @@
     <xsl:text>  ,args: []&#10;</xsl:text>
     <xsl:text>  ,depend_files: [meson.project_name() + '.ico']&#10;</xsl:text>
     <xsl:text>)&#10;</xsl:text>
+    <xsl:text>endif&#10;</xsl:text>
   </xsl:template>
 </xsl:stylesheet>

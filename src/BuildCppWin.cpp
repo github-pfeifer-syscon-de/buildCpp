@@ -112,15 +112,20 @@ BuildCppWin::git()
 void
 BuildCppWin::create()
 {
-    std::string name{"buildTest"};
-    Template codeTemplate;
+    auto projName = askProjetctName();
+    if (projName.empty()) {
+        return;
+    }
+    Template codeTemplate{m_application->get_exec_path()};
     auto projRoot = m_settings->getString(MAIN_GRP, PROJ_ROOT_KEY);
     auto fProjRoot = Gio::File::create_for_parse_name(projRoot);
-    auto fBuild = fProjRoot->get_child(name);
-    BuildData buildData( fBuild
-        , m_application->get_exec_path()
-        , name);
-    codeTemplate.buildProj(buildData);
+    auto fBuild = fProjRoot->get_child(projName);
+    BuildData buildData(fBuild, projName);
+    buildData.setProjRoot(m_settings->getString(MAIN_GRP, PROJ_ROOT_KEY));
+    buildData.setPrefix(m_settings->getString(MAIN_GRP, PREFIX_KEY));
+    buildData.setCopy(m_settings->getString(MAIN_GRP, COPY_KEY));
+    bool result = codeTemplate.buildProj(buildData);
+    notify(!result, Glib::ustring::sprintf("Creating template %s %s", projName, (result ? "successful" : "failed")));
 }
 
 
@@ -148,6 +153,16 @@ BuildCppWin::findPaths()
     auto askpass = m_settings->getString(MAIN_GRP, ASKPASS_KEY);
     if (askpass.empty()) {
         m_settings->setString(MAIN_GRP, ASKPASS_KEY, PREFIX_DIR "/bin/askpasscpp");
+        saveConfig = true;
+    }
+    auto prefix = m_settings->getString(MAIN_GRP, PREFIX_KEY);
+    if (prefix.empty()) {
+        m_settings->setString(MAIN_GRP, PREFIX_KEY, "/de/pfeifer_syscon/");
+        saveConfig = true;
+    }
+    auto copy = m_settings->getString(MAIN_GRP, COPY_KEY);
+    if (copy.empty()) {
+        m_settings->setString(MAIN_GRP, COPY_KEY, "Copyright (C) 2026 rpf");
         saveConfig = true;
     }
     if (saveConfig) {
@@ -202,6 +217,24 @@ BuildCppWin::show_error(const Glib::ustring& msg, Gtk::MessageType type)
     Gtk::MessageDialog messagedialog(*this, msg, FALSE, type);
     messagedialog.run();
     messagedialog.hide();
+}
+
+Glib::ustring
+BuildCppWin::askProjetctName()
+{
+    Gtk::MessageDialog messagedialog(*this, "Project name", FALSE, Gtk::MessageType::MESSAGE_QUESTION);
+    messagedialog.set_secondary_text("Use camel case e.g. buildTest as name will be used in lower-/uppercase in various places");
+    auto projNameEntry = Gtk::make_managed<Gtk::Entry>();
+    messagedialog.get_message_area()
+        ->pack_end(*projNameEntry, true, true,4);
+    projNameEntry->set_visible(true);
+    auto ret = messagedialog.run();
+    auto projName = projNameEntry->get_text();
+    messagedialog.hide();
+    if (ret == Gtk::RESPONSE_OK) {
+        return projName;
+    }
+    return "";
 }
 
 void

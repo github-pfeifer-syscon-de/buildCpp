@@ -7,12 +7,29 @@
   </xsl:template>
 
   <xsl:template match="proj">
-    <!-- Generated with glade 3.36.0 -->
+    <xsl:apply-templates select="res">
+      <xsl:with-param name="proj_name">
+        <xsl:value-of select="@name"/>
+      </xsl:with-param>
+      <xsl:with-param name="proj_name_lower">
+        <xsl:value-of select="@name_lower"/>
+      </xsl:with-param>
+      <xsl:with-param name="proj_name_capt">
+        <xsl:value-of select="@name_capt"/>
+      </xsl:with-param>
+    </xsl:apply-templates>
+  </xsl:template>
+
+  <xsl:template match="res">
+    <xsl:param name="proj_name"/>
+    <xsl:param name="proj_name_lower"/>
+    <xsl:param name="proj_name_capt"/>
+    <xsl:comment>Build by buildCpp</xsl:comment>
     <interface>
       <requires lib="gtk+" version="3.22"/>
       <object class="GtkApplicationWindow" >
         <xsl:attribute name="id">
-          <xsl:value-of select="@name"/>Win
+          <xsl:value-of select="$proj_name_capt"/><xsl:text>Win</xsl:text>
         </xsl:attribute>
         <property name="can_focus">False</property>
         <child>

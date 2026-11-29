@@ -25,6 +25,10 @@ install_data(
      , 'res_gresources.xslt'
      , 'res_meson_build.xslt'
      , 'res_win_ui.xslt'
+     , 'src_app_hpp.xslt'
+     , 'src_app_cpp.xslt'
+     , 'src_win_hpp.xslt'
+     , 'src_win_cpp.xslt'
     ]
     , install_dir: join_paths(dataDir, meson.project_name()))
 
