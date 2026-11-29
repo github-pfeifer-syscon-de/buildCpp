@@ -30,7 +30,7 @@ that might not fit your needs adjust to your preferences
 "Forward" will git pull the select project
 "Add" will create a basic Gtkmm-project 
 
-The Add-funion requires the
+The Add-function requires the
 <pre>
 xalan-c xerces-c
 </pre>

@@ -16,15 +16,17 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "Template.hpp"
+#include <iostream>
 #include <Log.hpp> // formatter Glib::Error
 #include <StringUtils.hpp>
-#include <iostream>
 #include <psc_Files.hpp>
 
+#include "buildcpp_config.h"
+#ifdef USE_XSLT
+#include "Template.hpp"
+#endif
 #include "BuildCppApp.hpp"
 #include "BuildCppWin.hpp"
-#include "buildcpp_config.h"
 
 BuildCppWin::BuildCppWin(BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builder>& builder, BuildCppApp *application)
 : Gtk::ApplicationWindow(cobject)       //Calls the base class constructor
@@ -113,6 +115,7 @@ BuildCppWin::git()
 void
 BuildCppWin::create()
 {
+#   ifdef USE_XSLT
     auto projName = askProjetctName();
     if (projName.empty()) {
         return;
@@ -132,6 +135,7 @@ BuildCppWin::create()
     buildData.setCopy(m_settings->getString(MAIN_GRP, COPY_KEY));
     bool result = codeTemplate.buildProj(buildData);
     notify(!result, Glib::ustring::sprintf("Creating template %s %s", projName, (result ? "successful" : "failed")));
+#   endif
 }
 
 

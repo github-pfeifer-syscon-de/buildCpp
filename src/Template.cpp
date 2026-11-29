@@ -23,7 +23,6 @@
 #include <cctype>
 #include <cstdio>
 #include "Template.hpp"
-#ifdef  USE_XSLT
 #include <xercesc/framework/StdOutFormatTarget.hpp>
 #include <xercesc/parsers/XercesDOMParser.hpp>
 #include <xercesc/framework/LocalFileFormatTarget.hpp>
@@ -210,7 +209,6 @@ Document::toString()
 
 } /* namespace psc::xml */
 
-#endif
 BuildData::BuildData(
     const Glib::RefPtr<Gio::File>& fBuild
     , const std::string& name)
@@ -246,7 +244,7 @@ BuildData::setColor(const std::string& color)
 {
     this->color = color;
 }
-#ifdef  USE_XSLT
+
 std::shared_ptr<psc::xml::Document>
 BuildData::getProjDocument()
 {
@@ -526,4 +524,3 @@ Template::loadTemplate(const std::string& templateName)
     // build stylesheet
     //auto xsltDoc = std::make_shared<psc::xml::XmlDocument>(styleSheet);
 }
-#endif
