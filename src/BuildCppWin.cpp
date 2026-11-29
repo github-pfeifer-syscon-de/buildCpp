@@ -116,10 +116,15 @@ BuildCppWin::create()
     if (projName.empty()) {
         return;
     }
-    Template codeTemplate{m_application->get_exec_path()};
     auto projRoot = m_settings->getString(MAIN_GRP, PROJ_ROOT_KEY);
     auto fProjRoot = Gio::File::create_for_parse_name(projRoot);
     auto fBuild = fProjRoot->get_child(projName);
+    if (fBuild->query_exists()) {
+        if (!askOverwrite(fBuild)) {
+            return;
+        }
+    }
+    Template codeTemplate{m_application->get_exec_path()};
     BuildData buildData(fBuild, projName);
     buildData.setProjRoot(m_settings->getString(MAIN_GRP, PROJ_ROOT_KEY));
     buildData.setPrefix(m_settings->getString(MAIN_GRP, PREFIX_KEY));
@@ -235,6 +240,16 @@ BuildCppWin::askProjetctName()
         return projName;
     }
     return "";
+}
+
+bool
+BuildCppWin::askOverwrite(const Glib::RefPtr<Gio::File>& outDir)
+{
+    Gtk::MessageDialog messagedialog(*this, "Overwrite?", FALSE, Gtk::MessageType::MESSAGE_QUESTION, Gtk::BUTTONS_YES_NO);
+    messagedialog.set_secondary_text(Glib::ustring::sprintf("The directory %s exists!", outDir->get_path()));
+    auto ret = messagedialog.run();
+    messagedialog.hide();
+    return (ret == Gtk::RESPONSE_YES);
 }
 
 void

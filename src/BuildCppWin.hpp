@@ -75,6 +75,7 @@ protected:
 
     Glib::RefPtr<Gtk::ListStore> findPaths();
     Glib::ustring askProjetctName();
+    bool askOverwrite(const Glib::RefPtr<Gio::File>& outDir);
 
     void build();
     void git();
